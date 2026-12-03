@@ -12,9 +12,9 @@ ENV \
   KWKHTMLTOPDF_SERVER_URL=http://kwkhtmltopdf \
   OPENERP_SERVER=/odoo/odoo.cfg \
   ODOO_RC=/odoo/odoo.cfg \
-  DOCKER=false \
-  ADDONS_PATH=/odoo/src/odoo/addons,/odoo/src/odoo/odoo/addons,/odoo/custom \
-  PATH=/odoo/bin:$PATH
+  GOSU=false \
+  ADDONS_PATH=/odoo/src/odoo/addons,/odoo/src/odoo/odoo/addons \
+  PATH=/odoo/.venv/bin:$PATH
 
 COPY ./install /tmp/install
 RUN set -x \
@@ -30,8 +30,8 @@ RUN set -x \
 
 # Create virtualenv
 RUN set -x \
-  && $PYTHONBIN -m venv /odoo \
-  && /odoo/bin/pip install -U click-odoo-contrib awscli==1.36.35
+  && $PYTHONBIN -m venv /odoo/.venv \
+  && /odoo/.venv/bin/pip install -U click-odoo-contrib
 
 # Create odoo user
 RUN adduser --home /odoo --disabled-password --shell /bin/bash -u 999 --gecos "" odoo
@@ -39,7 +39,7 @@ RUN adduser --home /odoo --disabled-password --shell /bin/bash -u 999 --gecos ""
 # Create odoo directory
 RUN mkdir -p /odoo \
     && touch /odoo/odoo.cfg \
-    && chown -R odoo:odoo /odoo
+    && chown odoo:odoo /odoo/odoo.cfg
 
 # Copy dockerize templates
 COPY ./dockerize/${ODOO_VERSION} /templates

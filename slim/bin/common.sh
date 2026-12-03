@@ -10,7 +10,7 @@ if [[ "${DB_NAME:-False}" != "False" ]]; then
 fi
 
 function WithCorrectUser() {
-  if [[ "${DOCKER:-"false"}" == "true" ]]; then
+  if [[ "${GOSU:-"false"}" == "true" ]]; then
     gosu odoo "$@"
   else
     "$@"

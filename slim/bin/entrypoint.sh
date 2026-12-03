@@ -13,7 +13,7 @@ if [[ "${DB_NAME:-False}" != "False" && -z "${SESSION_DB_URI:-}" ]]; then
   export SESSION_DB_URI
 fi
 
-function SetDockerFileStorePermissions() {
+function SetFileStorePermissions() {
   # Make the Odoo user the owner of the filestore
   echo "Chown /odoo/data/odoo"
   chown -R odoo:odoo /odoo/data
@@ -169,8 +169,8 @@ function PostMaintenance() {
   fi
 }
 
-if [[ "${DOCKER:-"false"}" == "true" ]]; then
-  SetDockerFileStorePermissions
+if [[ "${GOSU:-"false"}" == "true" ]]; then
+  SetFileStorePermissions
 fi
 
 case ${MODE:="InstallAndRun"} in
