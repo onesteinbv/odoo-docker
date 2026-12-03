@@ -1,0 +1,9 @@
+/odoo/src/odoo:
+  defaults:
+    depth: 2
+  remotes:
+    odoo: https://github.com/odoo/odoo.git
+    onesteinbv: https://github.com/onesteinbv/odoo.git
+  merges:
+    - odoo $ODOO_COMMIT
+    - onesteinbv cdca8ab578d6e45c249cac860eb6613c0a6d4741

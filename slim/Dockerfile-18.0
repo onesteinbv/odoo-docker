@@ -1,4 +1,4 @@
-FROM docker.io/ubuntu:22.04
+FROM docker.io/ubuntu:22.04 AS byoo
 
 ARG PYTHONBIN=python3.12
 ARG USER_ID=999
@@ -13,7 +13,6 @@ ENV \
   OPENERP_SERVER=/odoo/odoo.cfg \
   ODOO_RC=/odoo/odoo.cfg \
   GOSU=false \
-  ADDONS_PATH=/odoo/src/odoo/addons,/odoo/src/odoo/odoo/addons \
   PATH=/odoo/.venv/bin:$PATH
 
 COPY ./install /tmp/install
@@ -51,3 +50,60 @@ RUN chmod +x /usr/local/bin/*
 EXPOSE 8069 8072
 ENTRYPOINT ["/usr/local/bin/entrypoint.sh"]
 CMD ["odoo"]
+
+# Fetch and combine Odoo sources. ODOO_COMMIT is supplied at build time.
+FROM python:3.11-bookworm AS aggregate
+
+ARG ODOO_COMMIT
+
+RUN apt-get update \
+  && apt-get install -y --no-install-recommends git \
+  && rm -rf /var/lib/apt/lists/*
+RUN pip install --no-cache-dir git-aggregator==4.0.2 \
+  && git config --global user.name "odoo-docker" \
+  && git config --global user.email "odoo-docker@example.invalid"
+COPY ./repos-18.0.yaml /tmp/repos-18.0.yaml
+RUN ODOO_COMMIT="$ODOO_COMMIT" gitaggregate -c /tmp/repos-18.0.yaml --expand-env \
+  && rm -rf /odoo/src/odoo/.git
+
+# Build Odoo's Python dependencies as wheels so build tools aren't needed in
+# the final image.
+FROM ubuntu:22.04 AS wheels
+
+ENV DEBIAN_FRONTEND=noninteractive
+
+COPY --from=aggregate /odoo/src/odoo/requirements.txt /requirements.txt
+RUN apt-get update \
+  && apt-get install -y --no-install-recommends gnupg software-properties-common \
+  && add-apt-repository -y ppa:deadsnakes/ppa \
+  && apt-get update \
+  && apt-get install -y --no-install-recommends \
+    build-essential \
+    cython3 \
+    libcairo2-dev \
+    libgif-dev \
+    libjpeg-dev \
+    libldap2-dev \
+    libpq-dev \
+    libsasl2-dev \
+    libxml2-dev \
+    libxslt1-dev \
+    python3.12 \
+    python3.12-dev \
+    python3.12-venv \
+  && python3.12 -m venv /opt/wheel-venv \
+  && /opt/wheel-venv/bin/pip install --no-cache-dir --upgrade pip wheel setuptools \
+  && /opt/wheel-venv/bin/pip wheel --wheel-dir=/wheels -r /requirements.txt setuptools \
+  && rm -rf /var/lib/apt/lists/*
+
+# Install Odoo and its dependencies on top of the slim runtime image.
+FROM byoo AS install
+
+ENV ADDONS_PATH=/odoo/src/odoo/addons,/odoo/src/odoo/odoo/addons
+
+COPY --from=aggregate /odoo/src/odoo /odoo/src/odoo
+COPY --from=wheels /wheels /tmp/wheels
+
+RUN pip install --no-cache-dir --no-index --find-links=/tmp/wheels setuptools -r /odoo/src/odoo/requirements.txt \
+  && pip install --no-cache-dir --no-deps -e /odoo/src/odoo \
+  && rm -rf /tmp/wheels
