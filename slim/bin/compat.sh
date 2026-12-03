@@ -1,7 +1,7 @@
 #!/bin/bash
-# Backwards compatibility shim for legacy MODE values.
-# Maps old MODE names to their slim equivalents so existing deployments
-# continue to work without configuration changes.
+# Backwards compatibility shims for legacy environment variables and MODE values.
+# Maps old settings to their slim equivalents so existing deployments continue
+# to work without configuration changes.
 #
 # Legacy → Slim
 #   InstallOnly         → Install
@@ -13,6 +13,12 @@
 #   ForceUpdateAndRun   → InstallAndRun
 #   ForceReadyState     → Run  (no state table in slim)
 #   Init                → Install
+
+if [[ -z "${GOSU+x}" && -n "${DOCKER+x}" ]]; then
+  echo "COMPAT: DOCKER is deprecated; use GOSU instead."
+  GOSU="$DOCKER"
+  export GOSU
+fi
 
 case "${MODE:-}" in
   "InstallOnly")

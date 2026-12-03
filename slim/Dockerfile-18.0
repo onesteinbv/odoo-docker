@@ -12,7 +12,7 @@ ENV \
   KWKHTMLTOPDF_SERVER_URL=http://kwkhtmltopdf \
   OPENERP_SERVER=/odoo/odoo.cfg \
   ODOO_RC=/odoo/odoo.cfg \
-  DOCKER=false \
+  GOSU=false \
   ADDONS_PATH=/odoo/src/odoo/addons,/odoo/src/odoo/odoo/addons,/odoo/custom \
   PATH=/odoo/bin:$PATH
 
@@ -31,7 +31,7 @@ RUN set -x \
 # Create virtualenv
 RUN set -x \
   && $PYTHONBIN -m venv /odoo \
-  && /odoo/bin/pip install -U click-odoo-contrib awscli
+  && /odoo/bin/pip install -U click-odoo-contrib
 
 # Create odoo user
 RUN adduser --home /odoo --disabled-password --shell /bin/bash -u 999 --gecos "" odoo

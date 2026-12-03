@@ -12,7 +12,7 @@ ENV \
   KWKHTMLTOPDF_SERVER_URL=http://kwkhtmltopdf \
   OPENERP_SERVER=/odoo/odoo.cfg \
   ODOO_RC=/odoo/odoo.cfg \
-  DOCKER=false \
+  GOSU=false \
   ADDONS_PATH=/odoo/src/odoo/addons,/odoo/src/odoo/odoo/addons,/odoo/custom \
   PATH=/odoo/bin:$PATH
 
