@@ -1,11 +1,16 @@
-name: legacy-ci
+name: slim-byoo
 
 on:
   push:
     branches:
       - "main"
     paths:
-      - "legacy/**"
+      - "slim/**"
+
+permissions:
+  contents: read
+  packages: write
+
 jobs:
   docker:
     runs-on: ubuntu-latest
@@ -27,6 +32,7 @@ jobs:
         uses: docker/build-push-action@v6
         with:
           push: true
-          tags: ghcr.io/${{ github.repository }}:${{ matrix.version }},ghcr.io/${{ github.repository }}:${{ matrix.version }}-${{ github.sha }}
-          context: legacy/
-          file: legacy/Dockerfile-${{ matrix.version }}
+          tags: ghcr.io/${{ github.repository }}:${{ matrix.version }}-slim,ghcr.io/${{ github.repository }}:${{ matrix.version }}-slim-${{ github.sha }}
+          target: byoo
+          context: slim/
+          file: slim/Dockerfile-${{ matrix.version }}
