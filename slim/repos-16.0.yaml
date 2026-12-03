@@ -1,0 +1,7 @@
+/odoo/src/odoo:
+  defaults:
+    depth: 1
+  remotes:
+    odoo: https://github.com/odoo/odoo.git
+  merges:
+    - odoo $ODOO_COMMIT
