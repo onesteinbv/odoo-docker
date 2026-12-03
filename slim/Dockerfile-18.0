@@ -13,7 +13,7 @@ ENV \
   OPENERP_SERVER=/odoo/odoo.cfg \
   ODOO_RC=/odoo/odoo.cfg \
   GOSU=false \
-  ADDONS_PATH=/odoo/src/odoo/addons,/odoo/src/odoo/odoo/addons,/odoo/custom \
+  ADDONS_PATH=/odoo/src/odoo/addons,/odoo/src/odoo/odoo/addons \
   PATH=/odoo/.venv/bin:$PATH
 
 COPY ./install /tmp/install
