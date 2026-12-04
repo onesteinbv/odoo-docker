@@ -8,7 +8,7 @@ Target `byoo` to build the slim image without bundled Odoo. Use `install` and bu
 
 ```bash
 ODOO_COMMIT=<commit_sha>
-docker build --target install --build-arg ODOO_COMMIT=$ODOO_COMMIT -f slim/Dockerfile-18.0 -t ghcr.io/onesteinbv/odoo-docker:18.0-slim-local-$ODOO_COMMIT .
+docker build --target install --build-arg ODOO_COMMIT=$ODOO_COMMIT -f Dockerfile-18.0 -t ghcr.io/onesteinbv/odoo-docker:18.0-slim-local-$ODOO_COMMIT .
 ```
 
 ## Usage
