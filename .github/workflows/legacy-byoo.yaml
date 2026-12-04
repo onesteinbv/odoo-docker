@@ -6,6 +6,7 @@ on:
       - "main"
     paths:
       - "legacy/**"
+
 jobs:
   docker:
     runs-on: ubuntu-latest
