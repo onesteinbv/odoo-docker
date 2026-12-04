@@ -1,4 +1,4 @@
-name: legacy-ci
+name: legacy-byoo
 
 on:
   push:
@@ -6,6 +6,7 @@ on:
       - "main"
     paths:
       - "legacy/**"
+
 jobs:
   docker:
     runs-on: ubuntu-latest

@@ -1,4 +1,4 @@
-name: slim-ci
+name: slim-byoo
 
 on:
   push:
@@ -6,6 +6,7 @@ on:
       - "main"
     paths:
       - "slim/**"
+
 jobs:
   docker:
     runs-on: ubuntu-latest
@@ -28,5 +29,6 @@ jobs:
         with:
           push: true
           tags: ghcr.io/${{ github.repository }}:${{ matrix.version }}-slim,ghcr.io/${{ github.repository }}:${{ matrix.version }}-slim-${{ github.sha }}
+          target: byoo
           context: slim/
           file: slim/Dockerfile-${{ matrix.version }}
