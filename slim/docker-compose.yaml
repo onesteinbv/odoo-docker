@@ -1,0 +1,65 @@
+name: odoo
+
+services:
+  odoo:
+    build:
+      context: .
+      dockerfile: Dockerfile-18.0
+      target: install
+      args:
+        ODOO_COMMIT: ${ODOO_COMMIT:?Set ODOO_COMMIT in slim/.env}
+    image: ghcr.io/onesteinbv/odoo-docker:18.0-slim-local-${ODOO_COMMIT}
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - db
+      - reporting
+    ports:
+      - "8069:8069"
+      - "8072:8072"
+    volumes:
+      - odoo-data:/odoo/data
+    environment:
+      DB_HOST: postgres
+      DB_NAME: main
+      DB_USER: odoo
+      DB_PASSWORD: odoo
+      DB_PORT: "5432"
+      DB_FILTER: "^main$"
+      MODULES: base
+      GOSU: "true"
+      KWKHTMLTOPDF_SERVER_URL: http://kwkhtmltopdf:8080
+    restart: unless-stopped
+
+  postgres:
+    image: postgres:16
+    networks:
+      - db
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    environment:
+      POSTGRES_USER: odoo
+      POSTGRES_DB: postgres
+      POSTGRES_PASSWORD: odoo
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "odoo", "-d", "postgres"]
+      interval: 3s
+      timeout: 3s
+      retries: 5
+    restart: unless-stopped
+
+  kwkhtmltopdf:
+    image: ghcr.io/acsone/kwkhtmltopdf:0.12.6.1-latest
+    networks:
+      - reporting
+    hostname: kwkhtmltopdf
+    restart: unless-stopped
+
+networks:
+  db:
+  reporting:
+
+volumes:
+  postgres-data:
+  odoo-data:

@@ -2,3 +2,4 @@ custom
 package
 .idea
 virtualenv
+**/.env
