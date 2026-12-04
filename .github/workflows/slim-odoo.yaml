@@ -44,7 +44,7 @@ jobs:
         with:
           push: true
           target: install
-          tags: ghcr.io/${{ github.repository }}:${{ inputs.version }}-slim-${{ github.sha }}-${{ steps.odoo-commit.outputs.sha }}
+          tags: ghcr.io/${{ github.repository }}:${{ inputs.version }}-slim-${{ github.sha }}-${{ steps.odoo-commit.outputs.sha }},ghcr.io/${{ github.repository }}:${{ inputs.version }}-slim-${{ steps.odoo-commit.outputs.sha }}
           build-args: |
             ODOO_COMMIT=${{ steps.odoo-commit.outputs.sha }}
           context: slim/
